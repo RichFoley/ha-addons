@@ -7,7 +7,7 @@ every add-on, and host logs (kernel, network). Uses the official `grafana/alloy`
 
 | Option | Example | Meaning |
 | --- | --- | --- |
-| `loki_url` | `http://10.10.100.3:3100/loki/api/v1/push` | Loki push endpoint |
+| `loki_url` | `http://<loki-host>:3100/loki/api/v1/push` | Loki push endpoint |
 | `host_label` | `homeassistant` | Value of the `host` label on every line |
 
 ## Labels
