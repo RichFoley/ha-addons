@@ -1,0 +1,22 @@
+name: Grafana Alloy (homelab)
+version: "1.22.1"
+slug: alloy_homelab
+description: Ships the Home Assistant OS journal (Core, Supervisor, add-ons, host) to Loki.
+url: https://github.com/RichFoley/ha-addons/tree/main/alloy
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: services
+boot: auto
+journald: true
+ports:
+  12345/tcp: null
+ports_description:
+  12345/tcp: Alloy debug UI (off unless you assign a port)
+options:
+  loki_url: ""
+  host_label: homeassistant
+schema:
+  loki_url: url
+  host_label: str

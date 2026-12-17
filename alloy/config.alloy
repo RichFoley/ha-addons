@@ -1,0 +1,50 @@
+// Home Assistant OS journal -> Loki. Same labels as the rest of the homelab
+// (host, job="journal", unit, level, transport, retention="security" for auth).
+// loki_url and host_label come from the add-on's Configuration tab (/data/options.json).
+
+local.file "options" {
+  filename = "/data/options.json"
+}
+
+loki.write "central" {
+  endpoint {
+    url = encoding.from_json(local.file.options.content)["loki_url"]
+  }
+  external_labels = { host = encoding.from_json(local.file.options.content)["host_label"] }
+}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+  rule {
+    source_labels = ["__journal__transport"]
+    target_label  = "transport"
+  }
+  // Home Assistant Core, Supervisor and every add-on run as containers.
+  rule {
+    source_labels = ["__journal_container_name"]
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    regex         = "sshd|sudo|su|systemd-logind"
+    target_label  = "retention"
+    replacement   = "security"
+  }
+}
+
+loki.source.journal "system" {
+  path          = "/var/log/journal"
+  max_age       = "12h"
+  relabel_rules = loki.relabel.journal.rules
+  labels        = { job = "journal" }
+  forward_to    = [loki.write.central.receiver]
+}
