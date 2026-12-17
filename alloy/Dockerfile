@@ -1,6 +1,6 @@
 # Official Grafana image, pinned. When this changes, bump "version" in config.yaml
 # so Home Assistant offers the update.
-FROM grafana/alloy:v1.22.1
+FROM grafana/alloy:v1.23.0
 
 COPY config.alloy /etc/alloy/config.alloy
 
